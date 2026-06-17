@@ -49,6 +49,8 @@ through three risk layers before a human signs off.
 │   ├── schemas/              # Pydantic request/response models
 │   ├── services/             # business logic (scout, enrich, score, gates, writer)
 │   └── workers/              # Celery app + pipeline tasks
+├── frontend/
+│   └── index.html            # single-page UI, served by the API at /
 ├── tests/                    # pytest suite
 ├── docker-compose.yml        # api, worker, postgres, redis, minio
 ├── Dockerfile
@@ -68,8 +70,9 @@ cp .env.example .env          # then edit JWT_SECRET and any secrets
 # 2. Start the full stack (api + worker + postgres + redis + minio)
 docker-compose up -d
 
-# 3. Open the interactive API docs
-# http://localhost:8000/docs
+# 3. Open the app
+# UI:       http://localhost:8000/        (the dashboard SPA)
+# API docs: http://localhost:8000/docs
 ```
 
 Tables are created automatically on API startup (`init_db`). Alembic is included
@@ -78,6 +81,19 @@ for proper migrations once the schema stabilises:
 ```bash
 docker-compose exec api alembic upgrade head
 ```
+
+---
+
+## Frontend
+
+A self-contained single-page UI lives in `frontend/index.html` and is served by the
+API at `/` — open `http://localhost:8000/` to use it. It covers every domain
+(Dashboard, Pipeline, Investors, Upload, Review Queue, Quarantine, Audit, Settings).
+
+It talks to the backend on the **same origin** (relative `/api/v1`), so it works
+locally and when deployed without any config. The live "Test Connection" button
+hits `/health`. The remaining screens currently run on representative demo data —
+the matching API endpoints exist and are ready to wire to live `fetch` calls.
 
 ---
 
@@ -90,6 +106,14 @@ pip install -r requirements.txt
 
 # Point DATABASE_URL at a running Postgres, then:
 uvicorn app.main:app --reload
+```
+
+No Postgres handy? SQLite works for a quick spin (the Celery pipeline still needs
+Redis + a worker, but the API and UI come up):
+
+```bash
+DATABASE_URL="sqlite+aiosqlite:///./dev.db" uvicorn app.main:app --reload
+# then open http://localhost:8000/
 ```
 
 Run the tests:

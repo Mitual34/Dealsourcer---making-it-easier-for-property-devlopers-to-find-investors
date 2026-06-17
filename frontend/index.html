@@ -1,0 +1,1563 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>DealSourcer v2.0</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;700&family=Space+Mono:wght@400;700&family=IBM+Plex+Mono:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --bg:        #0d0f0e;
+    --bg2:       #131615;
+    --bg3:       #1a1d1b;
+    --bg4:       #202421;
+    --border:    #2a2e2b;
+    --border2:   #333836;
+    --text:      #c8cfc9;
+    --text2:     #7a8a7c;
+    --text3:     #4a5a4c;
+    --green:     #4ade80;
+    --green2:    #22c55e;
+    --green-dim: #1a3d25;
+    --amber:     #fbbf24;
+    --amber-dim: #3d2e0a;
+    --red:       #f87171;
+    --red-dim:   #3d1515;
+    --blue:      #60a5fa;
+    --blue-dim:  #1a2e4a;
+    --cyan:      #22d3ee;
+    --white:     #e8ede9;
+    --font-mono: 'JetBrains Mono', 'IBM Plex Mono', monospace;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-mono);
+    font-size: 13px;
+    line-height: 1.6;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ── SCROLLBAR ── */
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: var(--bg2); }
+  ::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 2px; }
+
+  /* ── TOP NAV ── */
+  .nav {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 24px; height: 48px;
+    background: var(--bg2);
+    border-bottom: 1px solid var(--border);
+    position: sticky; top: 0; z-index: 100;
+  }
+  .nav-brand { display: flex; align-items: center; gap: 10px; }
+  .nav-logo {
+    width: 28px; height: 28px; background: var(--green); border-radius: 4px;
+    display: flex; align-items: center; justify-content: center;
+    color: var(--bg); font-weight: 700; font-size: 11px;
+  }
+  .nav-title { font-weight: 700; font-size: 14px; color: var(--white); letter-spacing: 0.05em; }
+  .nav-sub { color: var(--text3); font-size: 10px; }
+  .nav-links { display: flex; gap: 2px; }
+  .nav-link {
+    padding: 6px 14px; color: var(--text2); font-size: 11px; cursor: pointer;
+    border-radius: 3px; letter-spacing: 0.08em; text-transform: uppercase;
+    transition: all 0.15s;
+  }
+  .nav-link:hover { color: var(--text); background: var(--bg3); }
+  .nav-link.active { color: var(--green); background: var(--green-dim); }
+  .nav-cta {
+    background: var(--green); color: var(--bg); padding: 7px 16px;
+    border-radius: 3px; font-size: 11px; font-weight: 700; cursor: pointer;
+    letter-spacing: 0.08em; text-transform: uppercase; border: none;
+    transition: opacity 0.15s;
+  }
+  .nav-cta:hover { opacity: 0.85; }
+
+  /* ── STATUS BAR ── */
+  .statusbar {
+    display: flex; align-items: center; gap: 24px;
+    padding: 6px 24px;
+    background: var(--bg2); border-bottom: 1px solid var(--border);
+    font-size: 10px; color: var(--text3); letter-spacing: 0.1em;
+  }
+  .status-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--green); display: inline-block; margin-right: 5px; animation: blink 2s infinite; }
+  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.3} }
+  .status-item { color: var(--text2); }
+  .status-item span { color: var(--green); }
+  .status-right { margin-left: auto; }
+
+  /* ── LAYOUT ── */
+  .layout { display: flex; min-height: calc(100vh - 80px); }
+  .sidebar {
+    width: 200px; min-width: 200px;
+    background: var(--bg2); border-right: 1px solid var(--border);
+    padding: 16px 0; display: flex; flex-direction: column; gap: 2px;
+  }
+  .sidebar-section { padding: 8px 16px 4px; color: var(--text3); font-size: 9px; letter-spacing: 0.15em; text-transform: uppercase; }
+  .sidebar-item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 8px 16px; cursor: pointer; color: var(--text2);
+    font-size: 11px; transition: all 0.15s; letter-spacing: 0.03em;
+    border-left: 2px solid transparent;
+  }
+  .sidebar-item:hover { color: var(--text); background: var(--bg3); }
+  .sidebar-item.active { color: var(--green); background: var(--green-dim); border-left-color: var(--green); }
+  .sidebar-badge {
+    margin-left: auto; background: var(--amber-dim); color: var(--amber);
+    padding: 1px 6px; border-radius: 2px; font-size: 9px;
+  }
+  .sidebar-badge.green { background: var(--green-dim); color: var(--green); }
+  .sidebar-badge.red { background: var(--red-dim); color: var(--red); }
+
+  .main { flex: 1; overflow-y: auto; }
+
+  /* ── PAGES ── */
+  .page { display: none; padding: 28px; animation: fadeIn 0.2s ease; }
+  .page.active { display: block; }
+  @keyframes fadeIn { from{opacity:0;transform:translateY(4px)} to{opacity:1;transform:translateY(0)} }
+
+  /* ── PAGE HEADER ── */
+  .page-header { margin-bottom: 28px; }
+  .breadcrumb { color: var(--text3); font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 8px; }
+  .breadcrumb span { color: var(--text2); }
+  .page-title { font-size: 22px; font-weight: 700; color: var(--white); letter-spacing: -0.01em; }
+  .page-sub { color: var(--text2); font-size: 12px; margin-top: 4px; }
+
+  /* ── METRIC CARDS ── */
+  .metrics-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 28px; }
+  .metric-card {
+    background: var(--bg2); border: 1px solid var(--border);
+    border-radius: 4px; padding: 18px 20px;
+    position: relative; overflow: hidden;
+  }
+  .metric-card::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+  }
+  .metric-card.green::before { background: var(--green); }
+  .metric-card.amber::before { background: var(--amber); }
+  .metric-card.red::before { background: var(--red); }
+  .metric-card.blue::before { background: var(--blue); }
+  .metric-label { color: var(--text3); font-size: 9px; letter-spacing: 0.15em; text-transform: uppercase; margin-bottom: 8px; }
+  .metric-value { font-size: 32px; font-weight: 700; color: var(--white); line-height: 1; }
+  .metric-card.green .metric-value { color: var(--green); }
+  .metric-card.amber .metric-value { color: var(--amber); }
+  .metric-card.red .metric-value { color: var(--red); }
+  .metric-card.blue .metric-value { color: var(--blue); }
+  .metric-sub { color: var(--text3); font-size: 10px; margin-top: 6px; }
+
+  /* ── SECTION ── */
+  .section { background: var(--bg2); border: 1px solid var(--border); border-radius: 4px; margin-bottom: 20px; }
+  .section-header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 14px 20px; border-bottom: 1px solid var(--border);
+  }
+  .section-title { font-size: 11px; font-weight: 700; color: var(--white); letter-spacing: 0.1em; text-transform: uppercase; }
+  .section-body { padding: 20px; }
+
+  /* ── PIPELINE DIAGRAM ── */
+  .pipeline-track {
+    display: flex; align-items: flex-start; gap: 0;
+    padding: 20px 16px; overflow-x: auto;
+  }
+  .pipeline-step { display: flex; flex-direction: column; align-items: center; min-width: 110px; position: relative; }
+  .pipeline-step:not(:last-child)::after {
+    content: ''; position: absolute;
+    top: 20px; left: calc(50% + 20px); width: calc(100% - 40px);
+    height: 1px; background: var(--border2);
+  }
+  .pipeline-node {
+    width: 40px; height: 40px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 10px; font-weight: 700; border: 2px solid transparent;
+    cursor: pointer; transition: transform 0.15s, box-shadow 0.15s;
+  }
+  .pipeline-node:hover { transform: scale(1.1); }
+  .pipeline-node.auto { background: var(--green); color: var(--bg); }
+  .pipeline-node.risk { background: var(--amber); color: var(--bg); }
+  .pipeline-node.human { background: var(--red); color: var(--white); }
+  .pipeline-node.pending { background: var(--bg3); color: var(--text3); border-color: var(--border2); }
+  .pipeline-label { margin-top: 8px; text-align: center; color: var(--text2); font-size: 10px; line-height: 1.4; }
+  .pipeline-label strong { display: block; color: var(--text); font-size: 11px; margin-bottom: 1px; }
+
+  /* ── INVESTOR TABLE ── */
+  .inv-table { width: 100%; border-collapse: collapse; }
+  .inv-table th {
+    text-align: left; padding: 8px 12px;
+    color: var(--text3); font-size: 9px; letter-spacing: 0.12em; text-transform: uppercase;
+    border-bottom: 1px solid var(--border); font-weight: 400;
+  }
+  .inv-table td { padding: 12px 12px; border-bottom: 1px solid var(--border); font-size: 12px; vertical-align: middle; }
+  .inv-table tr:last-child td { border-bottom: none; }
+  .inv-table tr { transition: background 0.1s; cursor: pointer; }
+  .inv-table tr:hover td { background: var(--bg3); }
+  .inv-name { color: var(--white); font-weight: 500; }
+  .inv-company { color: var(--text2); }
+  .score-num { color: var(--green); font-weight: 600; }
+  .score-total { color: var(--white); font-weight: 700; font-size: 14px; }
+
+  /* ── BADGES ── */
+  .badge {
+    display: inline-flex; align-items: center;
+    padding: 3px 10px; border-radius: 2px;
+    font-size: 10px; font-weight: 500; letter-spacing: 0.06em;
+    white-space: nowrap;
+  }
+  .badge::before { content: ''; width: 5px; height: 5px; border-radius: 50%; margin-right: 5px; }
+  .badge.green { background: var(--green-dim); color: var(--green); border: 1px solid #1f5c32; }
+  .badge.green::before { background: var(--green); }
+  .badge.amber { background: var(--amber-dim); color: var(--amber); border: 1px solid #5c3d0a; }
+  .badge.amber::before { background: var(--amber); }
+  .badge.red { background: var(--red-dim); color: var(--red); border: 1px solid #5c1a1a; }
+  .badge.red::before { background: var(--red); }
+  .badge.blue { background: var(--blue-dim); color: var(--blue); border: 1px solid #1a3a5c; }
+  .badge.blue::before { background: var(--blue); }
+
+  /* ── TAGS ── */
+  .tag { display: inline-block; padding: 2px 8px; border: 1px solid var(--border2); border-radius: 2px; font-size: 9px; color: var(--text3); letter-spacing: 0.08em; text-transform: uppercase; }
+
+  /* ── REVIEW QUEUE ── */
+  .queue-item {
+    border: 1px solid var(--border); border-radius: 3px;
+    margin-bottom: 10px; overflow: hidden;
+    transition: border-color 0.15s;
+  }
+  .queue-item:hover { border-color: var(--border2); }
+  .queue-item-header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 12px 16px; background: var(--bg3); cursor: pointer;
+  }
+  .queue-item-body { padding: 16px; display: none; border-top: 1px solid var(--border); }
+  .queue-item-body.open { display: block; }
+  .draft-subject { color: var(--white); font-size: 13px; font-weight: 500; }
+  .draft-meta { color: var(--text3); font-size: 10px; margin-top: 2px; }
+  .draft-body { background: var(--bg); border: 1px solid var(--border); border-radius: 3px; padding: 14px; font-size: 11px; color: var(--text); white-space: pre-wrap; line-height: 1.8; margin: 12px 0; }
+  .queue-actions { display: flex; gap: 8px; }
+  .btn {
+    padding: 7px 16px; border-radius: 3px; font-family: var(--font-mono);
+    font-size: 11px; font-weight: 600; cursor: pointer; border: none;
+    letter-spacing: 0.06em; text-transform: uppercase; transition: opacity 0.15s;
+  }
+  .btn:hover { opacity: 0.85; }
+  .btn-green { background: var(--green); color: var(--bg); }
+  .btn-red { background: var(--red-dim); color: var(--red); border: 1px solid #5c1a1a; }
+  .btn-ghost { background: transparent; color: var(--text2); border: 1px solid var(--border2); }
+
+  /* ── QUARANTINE ── */
+  .quar-item {
+    display: flex; align-items: center; gap: 14px;
+    padding: 12px 16px; border-bottom: 1px solid var(--border);
+  }
+  .quar-item:last-child { border-bottom: none; }
+  .quar-icon { width: 32px; height: 32px; border-radius: 3px; background: var(--red-dim); display: flex; align-items: center; justify-content: center; color: var(--red); font-size: 14px; flex-shrink: 0; }
+  .quar-info { flex: 1; }
+  .quar-title { color: var(--white); font-size: 12px; }
+  .quar-reason { color: var(--text3); font-size: 10px; margin-top: 2px; }
+  .quar-actions { display: flex; gap: 6px; }
+
+  /* ── TERMINAL PANEL ── */
+  .terminal {
+    background: #0a0c0b; border: 1px solid var(--border);
+    border-radius: 4px; overflow: hidden;
+  }
+  .terminal-bar {
+    display: flex; align-items: center; gap: 6px;
+    padding: 8px 14px; background: var(--bg3); border-bottom: 1px solid var(--border);
+  }
+  .term-dot { width: 10px; height: 10px; border-radius: 50%; }
+  .term-dot.r { background: #ff5f57; }
+  .term-dot.y { background: #febc2e; }
+  .term-dot.g { background: #28c840; }
+  .terminal-title { color: var(--text3); font-size: 10px; margin-left: 6px; letter-spacing: 0.08em; }
+  .terminal-body { padding: 16px; font-size: 11px; line-height: 2; min-height: 180px; }
+  .t-prompt { color: var(--green); }
+  .t-cmd { color: var(--white); }
+  .t-ok { color: var(--green); }
+  .t-alert { color: var(--amber); font-weight: 600; }
+  .t-val { color: var(--cyan); }
+  .t-action { color: var(--red); font-weight: 600; }
+  .t-dim { color: var(--text3); }
+  .t-cursor { display: inline-block; width: 7px; height: 13px; background: var(--green); animation: blink 1s infinite; vertical-align: text-bottom; }
+
+  /* ── UPLOAD ZONE ── */
+  .upload-zone {
+    border: 2px dashed var(--border2); border-radius: 4px;
+    padding: 40px; text-align: center; cursor: pointer;
+    transition: all 0.2s;
+  }
+  .upload-zone:hover, .upload-zone.drag { border-color: var(--green); background: var(--green-dim); }
+  .upload-icon { font-size: 28px; margin-bottom: 10px; }
+  .upload-text { color: var(--text); font-size: 13px; margin-bottom: 4px; }
+  .upload-sub { color: var(--text3); font-size: 11px; }
+
+  /* ── FORM ── */
+  .form-group { margin-bottom: 16px; }
+  .form-label { display: block; color: var(--text3); font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 6px; }
+  .form-input {
+    width: 100%; background: var(--bg); border: 1px solid var(--border2);
+    border-radius: 3px; padding: 9px 12px; color: var(--text);
+    font-family: var(--font-mono); font-size: 12px; outline: none;
+    transition: border-color 0.15s;
+  }
+  .form-input:focus { border-color: var(--green); }
+  .form-input::placeholder { color: var(--text3); }
+
+  /* ── TWO-COL GRID ── */
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .three-col { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; }
+
+  /* ── SETTINGS ── */
+  .settings-row {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 14px 0; border-bottom: 1px solid var(--border);
+  }
+  .settings-row:last-child { border-bottom: none; }
+  .settings-key { color: var(--text); font-size: 12px; }
+  .settings-desc { color: var(--text3); font-size: 10px; margin-top: 2px; }
+  .toggle {
+    width: 36px; height: 20px; border-radius: 10px; background: var(--border2);
+    cursor: pointer; position: relative; transition: background 0.2s;
+  }
+  .toggle.on { background: var(--green); }
+  .toggle::after {
+    content: ''; position: absolute; top: 2px; left: 2px;
+    width: 16px; height: 16px; border-radius: 50%; background: white;
+    transition: transform 0.2s;
+  }
+  .toggle.on::after { transform: translateX(16px); }
+
+  /* ── AUDIT LOG ── */
+  .audit-row {
+    display: flex; align-items: center; gap: 12px;
+    padding: 10px 16px; border-bottom: 1px solid var(--border); font-size: 11px;
+  }
+  .audit-row:last-child { border-bottom: none; }
+  .audit-time { color: var(--text3); min-width: 90px; }
+  .audit-actor { color: var(--cyan); min-width: 80px; }
+  .audit-action { color: var(--green); min-width: 130px; }
+  .audit-entity { color: var(--text2); flex: 1; }
+
+  /* ── HERO (landing) ── */
+  .hero {
+    min-height: calc(100vh - 80px);
+    display: grid; grid-template-columns: 1fr 1fr; gap: 0;
+  }
+  .hero-left { padding: 60px 48px; display: flex; flex-direction: column; justify-content: center; }
+  .hero-eyebrow { color: var(--text3); font-size: 10px; letter-spacing: 0.15em; text-transform: uppercase; margin-bottom: 20px; }
+  .hero-eyebrow span { color: var(--green); }
+  .hero-h1 { font-size: 42px; font-weight: 700; color: var(--white); line-height: 1.1; letter-spacing: -0.02em; margin-bottom: 12px; }
+  .hero-h1 em { color: var(--green); font-style: normal; }
+  .hero-p { color: var(--text2); font-size: 13px; line-height: 1.8; max-width: 460px; margin-bottom: 28px; }
+  .hero-btns { display: flex; gap: 12px; margin-bottom: 48px; }
+  .hero-btn {
+    padding: 12px 24px; border-radius: 3px; font-family: var(--font-mono);
+    font-size: 12px; font-weight: 700; cursor: pointer; letter-spacing: 0.08em;
+    text-transform: uppercase; border: none; transition: all 0.15s;
+  }
+  .hero-btn-primary { background: var(--green); color: var(--bg); }
+  .hero-btn-primary:hover { opacity: 0.85; }
+  .hero-btn-secondary { background: transparent; color: var(--text); border: 1px solid var(--border2); }
+  .hero-btn-secondary:hover { border-color: var(--green); color: var(--green); }
+  .hero-stats { display: flex; gap: 36px; }
+  .hero-stat-val { font-size: 28px; font-weight: 700; color: var(--green); }
+  .hero-stat-label { color: var(--text3); font-size: 9px; letter-spacing: 0.12em; text-transform: uppercase; margin-top: 2px; }
+  .hero-right { background: var(--bg2); border-left: 1px solid var(--border); padding: 32px; display: flex; flex-direction: column; justify-content: center; }
+
+  /* ── FEATURES GRID ── */
+  .features-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: var(--border); border: 1px solid var(--border); }
+  .feature-card { background: var(--bg2); padding: 28px 24px; }
+  .feature-code { color: var(--text3); font-size: 9px; letter-spacing: 0.12em; margin-bottom: 16px; }
+  .feature-icon { width: 40px; height: 40px; background: var(--bg3); border-radius: 4px; display: flex; align-items: center; justify-content: center; font-size: 18px; margin-bottom: 14px; border: 1px solid var(--border2); }
+  .feature-title { font-size: 13px; font-weight: 700; color: var(--white); margin-bottom: 8px; line-height: 1.4; }
+  .feature-body { color: var(--text2); font-size: 11px; line-height: 1.7; margin-bottom: 14px; }
+
+  /* ── SPINNER ── */
+  .spinner { display: inline-block; width: 12px; height: 12px; border: 2px solid var(--border2); border-top-color: var(--green); border-radius: 50%; animation: spin 0.7s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* ── MODAL ── */
+  .modal-overlay {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.7);
+    display: flex; align-items: center; justify-content: center;
+    z-index: 200; display: none;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: var(--bg2); border: 1px solid var(--border2);
+    border-radius: 4px; padding: 28px; width: 460px; max-width: 95vw;
+  }
+  .modal-title { font-size: 16px; font-weight: 700; color: var(--white); margin-bottom: 20px; }
+  .modal-actions { display: flex; gap: 10px; margin-top: 20px; justify-content: flex-end; }
+
+  /* ── TOAST ── */
+  .toast {
+    position: fixed; bottom: 24px; right: 24px;
+    background: var(--bg3); border: 1px solid var(--green); border-radius: 3px;
+    padding: 12px 18px; font-size: 12px; color: var(--green);
+    z-index: 300; transform: translateY(80px); opacity: 0;
+    transition: all 0.3s;
+  }
+  .toast.show { transform: translateY(0); opacity: 1; }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 900px) {
+    .metrics-grid { grid-template-columns: repeat(2, 1fr); }
+    .two-col { grid-template-columns: 1fr; }
+    .three-col { grid-template-columns: 1fr 1fr; }
+    .features-grid { grid-template-columns: 1fr; }
+    .hero { grid-template-columns: 1fr; }
+    .hero-right { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav class="nav">
+  <div class="nav-brand">
+    <div class="nav-logo">DS</div>
+    <div>
+      <div class="nav-title">DEALSOURCER</div>
+      <div class="nav-sub">by 7EulerianStrategies</div>
+    </div>
+  </div>
+  <div class="nav-links">
+    <div class="nav-link" onclick="showPage('home')">PLATFORM</div>
+    <div class="nav-link" onclick="showPage('dashboard')">DASHBOARD</div>
+    <div class="nav-link" onclick="showPage('pipeline')">PIPELINE</div>
+    <div class="nav-link" onclick="showPage('upload')">UPLOAD</div>
+  </div>
+  <button class="nav-cta" onclick="showModal('loginModal')">→ REQUEST ACCESS</button>
+</nav>
+
+<!-- STATUS BAR -->
+<div class="statusbar">
+  <div><span class="status-dot"></span><span class="status-item">● SYSTEM <span>ONLINE</span></span></div>
+  <div class="status-item">MODEL <span>v11.0</span></div>
+  <div class="status-item">ENSEMBLE ML <span>ACTIVE</span></div>
+  <div class="status-item">SENSORS <span>2,847</span> ONLINE</div>
+  <div class="status-right status-item" id="liveClock"></div>
+</div>
+
+<div class="layout">
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+    <div class="sidebar-section">Navigation</div>
+    <div class="sidebar-item active" onclick="navTo(this,'home')">⊞ Overview</div>
+    <div class="sidebar-item" onclick="navTo(this,'dashboard')">▤ Dashboard</div>
+    <div class="sidebar-item" onclick="navTo(this,'pipeline')">⊕ Agent Pipeline</div>
+    <div class="sidebar-item" onclick="navTo(this,'investors')">◈ Investors</div>
+    <div class="sidebar-item" onclick="navTo(this,'upload')">↑ Upload Pack</div>
+    <div class="sidebar-section" style="margin-top:8px">Review</div>
+    <div class="sidebar-item" onclick="navTo(this,'queue')">✉ Review Queue <span class="sidebar-badge">3</span></div>
+    <div class="sidebar-item" onclick="navTo(this,'quarantine')">⚠ Quarantine <span class="sidebar-badge red">14</span></div>
+    <div class="sidebar-section" style="margin-top:8px">System</div>
+    <div class="sidebar-item" onclick="navTo(this,'audit')">≡ Audit Log</div>
+    <div class="sidebar-item" onclick="navTo(this,'settings')">⚙ Settings</div>
+  </div>
+
+  <!-- MAIN CONTENT -->
+  <div class="main">
+
+    <!-- ══ HOME PAGE ══ -->
+    <div class="page active" id="page-home">
+      <div class="hero">
+        <div class="hero-left">
+          <div class="hero-eyebrow">
+            <span>▸ UK'S #1 PROPERTY CLAIM PERIL</span> › ESCAPE OF WATER PREVENTION › AUTONOMOUS INTERVENTION
+          </div>
+          <h1 class="hero-h1">We source deals.<br><em>Before they close.</em></h1>
+          <p class="hero-p">
+            DealSourcer is an autonomous deal-sourcing and investor-matching platform. It scouts investors, enriches profiles via Clay.com, scores fit, runs three risk gates, and hands off FCA-compliant outreach drafts to your review queue — all in under 30 seconds.
+          </p>
+          <div class="hero-btns">
+            <button class="hero-btn hero-btn-primary" onclick="showModal('loginModal')">REQUEST ACCESS</button>
+            <button class="hero-btn hero-btn-secondary" onclick="navTo(document.querySelector('.sidebar-item:nth-child(4)'),'pipeline')">VIEW PIPELINE</button>
+          </div>
+          <div class="hero-stats">
+            <div>
+              <div class="hero-stat-val">#1</div>
+              <div class="hero-stat-label">UK Property Claim Peril by Cost</div>
+            </div>
+            <div>
+              <div class="hero-stat-val">&lt;30s</div>
+              <div class="hero-stat-label">Lead Detected &amp; Scored</div>
+            </div>
+            <div>
+              <div class="hero-stat-val">4-Model</div>
+              <div class="hero-stat-label">ML Consensus Engine</div>
+            </div>
+          </div>
+        </div>
+        <div class="hero-right">
+          <div class="terminal">
+            <div class="terminal-bar">
+              <div class="term-dot r"></div><div class="term-dot y"></div><div class="term-dot g"></div>
+              <span class="terminal-title">DEALSOURCER_ENGINE v11.0 — RISK MONITOR</span>
+            </div>
+            <div class="terminal-body" id="terminalBody">
+              <div><span class="t-prompt">$</span> <span class="t-cmd">dealsourcer --mode=live --portfolio=carrier_a</span></div>
+              <div><span class="t-ok">✓</span> RandomForest <span class="t-ok">loaded</span></div>
+              <div><span class="t-ok">✓</span> GradientBoost <span class="t-ok">loaded</span></div>
+              <div><span class="t-ok">✓</span> XGBoost <span class="t-ok">loaded</span></div>
+              <div><span class="t-ok">✓</span> IsolationForest <span class="t-ok">loaded</span></div>
+              <div class="t-dim">Connecting IoT + underwriting + claims systems...</div>
+              <div><span class="t-ok">✓</span> <span class="t-val">2,847 sensors</span> online</div>
+              <div>&nbsp;</div>
+              <div id="termAlert" style="display:none">
+                <div>~ <span class="t-alert">ALERT</span> property_id=<span class="t-val">A4421</span></div>
+                <div class="t-dim">risk_score=<span class="t-alert">0.87</span> class=<span class="t-val">NEW_DEAL_FOUND</span></div>
+                <div class="t-dim">consensus=<span class="t-val">4/4</span> models</div>
+                <div>action: <span class="t-action">MATCH_INVESTORS</span> dispatched</div>
+                <div class="t-dim">elapsed:<span class="t-val">23s</span> ✦ within SLA</div>
+              </div>
+              <div><span class="t-prompt">$</span> <span class="t-cursor"></span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- FEATURES -->
+      <div style="padding: 0 0 48px">
+        <div style="padding: 40px 48px 24px">
+          <div style="color:var(--text3);font-size:10px;letter-spacing:.15em;text-transform:uppercase;margin-bottom:10px">● PLATFORM FEATURES</div>
+          <div style="font-size:26px;font-weight:700;color:var(--white);max-width:580px;line-height:1.2">How a deal gets sourced and matched in 23 seconds.</div>
+          <p style="color:var(--text2);font-size:12px;margin-top:12px;max-width:620px;line-height:1.8">
+            DealSourcer scouts investors, enriches data via Clay.com, runs an ensemble ML model trained on documented deal signatures, and autonomously activates outreach — without waiting for approval. The deal that never slips costs nothing to lose.
+          </p>
+        </div>
+        <div class="features-grid" style="margin:0 48px">
+          <div class="feature-card">
+            <div class="feature-code">F-001</div>
+            <div class="feature-icon">⚡</div>
+            <div class="feature-title">Deal matched. No human required.</div>
+            <div class="feature-body">DealSourcer perceives a deal signal, scores it, and dispatches investor matches — without waiting for approval. The lead that slips never converts.</div>
+            <div class="tag">SCOUT + SCORE + MATCH + OUTREACH</div>
+          </div>
+          <div class="feature-card">
+            <div class="feature-code">F-002</div>
+            <div class="feature-icon">💧</div>
+            <div class="feature-title">High-accuracy detection — trained on documented deal signatures</div>
+            <div class="feature-body">The ML engine wasn't built on generic data. Four models vote in consensus before any action fires, eliminating false positives that erode trust.</div>
+            <div class="tag">DEAL SIGNATURES · 4-MODEL CONSENSUS</div>
+          </div>
+          <div class="feature-card">
+            <div class="feature-code">F-003</div>
+            <div class="feature-icon">🔒</div>
+            <div class="feature-title">23 seconds from signal to matched investor</div>
+            <div class="feature-body">The first 30 seconds determine whether a deal closes or goes cold. DealSourcer's mean detection-to-action time is under 30 seconds — SLA-enforced.</div>
+            <div class="tag">23S MEAN · SLA-ENFORCED</div>
+          </div>
+          <div class="feature-card">
+            <div class="feature-code">F-004</div>
+            <div class="feature-icon">📊</div>
+            <div class="feature-title">Every deal in your portfolio, visible in real time</div>
+            <div class="feature-body">Deal packs, investor scores, outreach status, and risk gate outcomes across your entire portfolio — all in one dashboard.</div>
+            <div class="tag">REAL-TIME · MULTI-DEAL</div>
+          </div>
+          <div class="feature-card">
+            <div class="feature-code">F-005</div>
+            <div class="feature-icon">📋</div>
+            <div class="feature-title">FCA-compliant — ready for your next audit</div>
+            <div class="feature-body">Prevention without compliance is liability. DealSourcer generates a full audit trail, tone-checked outreach, and risk gate logs for every action.</div>
+            <div class="tag">FCA COMPLIANT · FULL AUDIT TRAIL</div>
+          </div>
+          <div class="feature-card">
+            <div class="feature-code">F-006</div>
+            <div class="feature-icon">🌐</div>
+            <div class="feature-title">500-investor network. Already live.</div>
+            <div class="feature-body">When DealSourcer identifies a match, it doesn't just alert — it dispatches. 500+ verified investors across the UK are pre-loaded and enriched.</div>
+            <div class="tag">500+ INVESTORS · PRE-VERIFIED</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ DASHBOARD ══ -->
+    <div class="page" id="page-dashboard">
+      <div class="page-header">
+        <div class="breadcrumb">Dashboard › <span>Metrics Overview</span></div>
+        <div class="page-title">DASHBOARD</div>
+        <div class="page-sub">Real-time pipeline metrics for your organisation</div>
+      </div>
+      <div class="metrics-grid">
+        <div class="metric-card blue">
+          <div class="metric-label">Total Leads</div>
+          <div class="metric-value" id="m-total">100</div>
+          <div class="metric-sub">across all deal packs</div>
+        </div>
+        <div class="metric-card green">
+          <div class="metric-label">Passed RG1</div>
+          <div class="metric-value" id="m-rg1">86</div>
+          <div class="metric-sub">data quality gate</div>
+        </div>
+        <div class="metric-card amber">
+          <div class="metric-label">Quarantined</div>
+          <div class="metric-value" id="m-quar">14</div>
+          <div class="metric-sub">pending review</div>
+        </div>
+        <div class="metric-card green">
+          <div class="metric-label">Approved</div>
+          <div class="metric-value" id="m-approved">47</div>
+          <div class="metric-sub">ready for send</div>
+        </div>
+        <div class="metric-card blue">
+          <div class="metric-label">In Review</div>
+          <div class="metric-value" id="m-review">3</div>
+          <div class="metric-sub">human queue</div>
+        </div>
+        <div class="metric-card amber">
+          <div class="metric-label">Rewrite Required</div>
+          <div class="metric-value" id="m-rewrite">2</div>
+          <div class="metric-sub">RG3 tone failures</div>
+        </div>
+        <div class="metric-card red">
+          <div class="metric-label">Locked</div>
+          <div class="metric-value" id="m-locked">1</div>
+          <div class="metric-sub">critical hold</div>
+        </div>
+        <div class="metric-card green">
+          <div class="metric-label">Ready for Review</div>
+          <div class="metric-value" id="m-ready">3</div>
+          <div class="metric-sub">messages queued</div>
+        </div>
+      </div>
+      <div class="two-col">
+        <div class="section">
+          <div class="section-header">
+            <div class="section-title">Pipeline Activity</div>
+            <div class="spinner"></div>
+          </div>
+          <div class="section-body" style="padding:0">
+            <div class="audit-row" style="border-top:none">
+              <div class="audit-time">09:42:11</div>
+              <div class="audit-actor">system</div>
+              <div class="audit-action">pack_completed</div>
+              <div class="audit-entity">deal_pack · pack_001</div>
+            </div>
+            <div class="audit-row">
+              <div class="audit-time">09:41:58</div>
+              <div class="audit-actor">system</div>
+              <div class="audit-action">draft_queued</div>
+              <div class="audit-entity">outreach_draft · draft_007</div>
+            </div>
+            <div class="audit-row">
+              <div class="audit-time">09:41:44</div>
+              <div class="audit-actor">system</div>
+              <div class="audit-action">rg2_passed</div>
+              <div class="audit-entity">lead_profile · lead_023</div>
+            </div>
+            <div class="audit-row">
+              <div class="audit-time">09:41:31</div>
+              <div class="audit-actor">admin</div>
+              <div class="audit-action">quarantine_resolved</div>
+              <div class="audit-entity">quarantine_item · item_006</div>
+            </div>
+            <div class="audit-row">
+              <div class="audit-time">09:41:05</div>
+              <div class="audit-actor">system</div>
+              <div class="audit-action">rg1_failed</div>
+              <div class="audit-entity">lead_profile · lead_019</div>
+            </div>
+          </div>
+        </div>
+        <div class="terminal">
+          <div class="terminal-bar">
+            <div class="term-dot r"></div><div class="term-dot y"></div><div class="term-dot g"></div>
+            <span class="terminal-title">LIVE ENGINE OUTPUT</span>
+          </div>
+          <div class="terminal-body">
+            <div><span class="t-prompt">$</span> <span class="t-cmd">dealsourcer --status</span></div>
+            <div><span class="t-ok">✓</span> 4 agents <span class="t-ok">active</span></div>
+            <div><span class="t-ok">✓</span> 3 risk gates <span class="t-ok">armed</span></div>
+            <div><span class="t-ok">✓</span> SQLite <span class="t-ok">connected</span></div>
+            <div>&nbsp;</div>
+            <div>~ <span class="t-alert">PROCESSING</span> pack_id=<span class="t-val">0x4f2a</span></div>
+            <div class="t-dim">investors_scouted=<span class="t-val">4</span></div>
+            <div class="t-dim">enriched=<span class="t-val">4/4</span> | rg1_passed=<span class="t-val">4/4</span></div>
+            <div class="t-dim">drafts_created=<span class="t-val">4</span> | in_review=<span class="t-val">3</span></div>
+            <div><span class="t-prompt">$</span> <span class="t-cursor"></span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ PIPELINE ══ -->
+    <div class="page" id="page-pipeline">
+      <div class="page-header">
+        <div class="breadcrumb">Platform › <span>Agent Pipeline</span></div>
+        <div class="page-title">AGENT PIPELINE</div>
+        <div class="page-sub">8-step autonomous deal processing with 3 risk gates</div>
+      </div>
+      <div class="section" style="margin-bottom:20px">
+        <div class="section-header"><div class="section-title">Pipeline Flow</div></div>
+        <div class="pipeline-track">
+          <div class="pipeline-step">
+            <div class="pipeline-node auto">A1</div>
+            <div class="pipeline-label"><strong>The Scout</strong>Automated</div>
+          </div>
+          <div class="pipeline-step">
+            <div class="pipeline-node risk">RG1</div>
+            <div class="pipeline-label"><strong>Risk Gate 1</strong>Data Quality</div>
+          </div>
+          <div class="pipeline-step">
+            <div class="pipeline-node auto">A2</div>
+            <div class="pipeline-label"><strong>The Profiler</strong>Automated</div>
+          </div>
+          <div class="pipeline-step">
+            <div class="pipeline-node auto">A3</div>
+            <div class="pipeline-label"><strong>The Scorer</strong>Automated</div>
+          </div>
+          <div class="pipeline-step">
+            <div class="pipeline-node risk">RG2</div>
+            <div class="pipeline-label"><strong>Risk Gate 2</strong>GDPR/FCA</div>
+          </div>
+          <div class="pipeline-step">
+            <div class="pipeline-node auto">A4</div>
+            <div class="pipeline-label"><strong>The Writer</strong>Automated</div>
+          </div>
+          <div class="pipeline-step">
+            <div class="pipeline-node risk">RG3</div>
+            <div class="pipeline-label"><strong>Risk Gate 3</strong>Tone Auth.</div>
+          </div>
+          <div class="pipeline-step">
+            <div class="pipeline-node human">A5</div>
+            <div class="pipeline-label"><strong>Human Review</strong>Manual</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- INVESTOR PIPELINE -->
+      <div class="section">
+        <div class="section-header">
+          <div class="section-title">INVESTOR PIPELINE</div>
+          <div style="display:flex;gap:8px">
+            <span class="badge green">86 Passed RG1</span>
+            <span class="badge amber">14 Quarantined</span>
+          </div>
+        </div>
+        <div class="section-body" style="padding:0">
+          <table class="inv-table">
+            <thead>
+              <tr>
+                <th>Investor</th><th>Company</th><th>Location</th>
+                <th>Fit</th><th>Capacity</th><th>Warmth</th><th>Total</th><th>ROI%</th><th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="investorRows">
+              <tr onclick="showPage('investors')">
+                <td><div class="inv-name">James Whitfield</div></td>
+                <td><div class="inv-company">Whitfield Capital</div></td>
+                <td>London</td>
+                <td class="score-num">9</td><td class="score-num">8</td><td class="score-num">7</td>
+                <td class="score-total">24</td><td class="score-num">50%</td>
+                <td><span class="badge green">Ready for Review</span></td>
+              </tr>
+              <tr onclick="showPage('investors')">
+                <td><div class="inv-name">Sarah Chen</div></td>
+                <td><div class="inv-company">Chen Family Office</div></td>
+                <td>Birmingham</td>
+                <td class="score-num">8</td><td class="score-num">9</td><td class="score-num">8</td>
+                <td class="score-total">25</td><td class="score-num">50%</td>
+                <td><span class="badge green">Ready for Review</span></td>
+              </tr>
+              <tr onclick="showPage('investors')">
+                <td><div class="inv-name">Michael Okafor</div></td>
+                <td><div class="inv-company">Okafor Investments</div></td>
+                <td>Manchester</td>
+                <td class="score-num">7</td><td class="score-num">6</td><td class="score-num">9</td>
+                <td class="score-total">22</td><td class="score-num">50%</td>
+                <td><span class="badge green">Ready for Review</span></td>
+              </tr>
+              <tr onclick="showPage('investors')">
+                <td><div class="inv-name">Emma Richardson</div></td>
+                <td><div class="inv-company">Richardson Trust</div></td>
+                <td>Liverpool</td>
+                <td class="score-num">6</td><td class="score-num">7</td><td class="score-num">6</td>
+                <td class="score-total">19</td><td class="score-num">50%</td>
+                <td><span class="badge amber">Warm Pipeline</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- OUTREACH REVIEW QUEUE STATUS -->
+      <div class="section">
+        <div class="section-header">
+          <div class="section-title">OUTREACH REVIEW QUEUE</div>
+          <div style="display:flex;gap:8px">
+            <span class="badge green">3 Messages Ready</span>
+            <span class="badge amber">2 Rewrite Required</span>
+            <span class="badge red">1 Locked</span>
+          </div>
+        </div>
+        <div class="section-body" style="text-align:center;color:var(--text3);padding:20px">
+          <div style="margin-bottom:10px">Review queue loaded. Switch to Review Queue tab to action items.</div>
+          <button class="btn btn-green" onclick="navTo(document.querySelectorAll('.sidebar-item')[7],'queue')">→ Open Review Queue</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ INVESTORS ══ -->
+    <div class="page" id="page-investors">
+      <div class="page-header">
+        <div class="breadcrumb">Platform › <span>Investor Profiles</span></div>
+        <div class="page-title">INVESTORS</div>
+        <div class="page-sub">Enriched investor profiles with scoring and ROI projections</div>
+      </div>
+      <div class="section">
+        <div class="section-header">
+          <div class="section-title">All Investors</div>
+          <div style="display:flex;gap:8px;align-items:center">
+            <input class="form-input" style="width:200px;padding:5px 10px" placeholder="Search investors..." oninput="filterInvestors(this.value)"/>
+            <button class="btn btn-green" onclick="showToast('Enrichment triggered for all investors')">↻ Refresh Enrichment</button>
+          </div>
+        </div>
+        <div class="section-body" style="padding:0">
+          <table class="inv-table" id="mainInvTable">
+            <thead>
+              <tr>
+                <th>Investor</th><th>Company</th><th>Email</th><th>Location</th>
+                <th>Fit</th><th>Capacity</th><th>Warmth</th><th>Total</th>
+                <th>ROI%</th><th>Target</th><th>Status</th><th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="mainInvRows">
+              <tr>
+                <td><div class="inv-name">James Whitfield</div></td>
+                <td><div class="inv-company">Whitfield Capital</div></td>
+                <td style="color:var(--text3)">james@whitfield.com</td>
+                <td>London</td>
+                <td class="score-num">9</td><td class="score-num">8</td><td class="score-num">7</td>
+                <td class="score-total">24</td>
+                <td class="score-num">50%</td>
+                <td><span class="badge green">Meets</span></td>
+                <td><span class="badge green">Ready for Review</span></td>
+                <td><button class="btn btn-ghost" style="padding:4px 10px;font-size:10px" onclick="showInvestorDetail('James Whitfield','Whitfield Capital','50%','24','Ready for Review')">View</button></td>
+              </tr>
+              <tr>
+                <td><div class="inv-name">Sarah Chen</div></td>
+                <td><div class="inv-company">Chen Family Office</div></td>
+                <td style="color:var(--text3)">sarah@chenfo.com</td>
+                <td>Birmingham</td>
+                <td class="score-num">8</td><td class="score-num">9</td><td class="score-num">8</td>
+                <td class="score-total">25</td>
+                <td class="score-num">50%</td>
+                <td><span class="badge green">Above</span></td>
+                <td><span class="badge green">Ready for Review</span></td>
+                <td><button class="btn btn-ghost" style="padding:4px 10px;font-size:10px" onclick="showInvestorDetail('Sarah Chen','Chen Family Office','50%','25','Ready for Review')">View</button></td>
+              </tr>
+              <tr>
+                <td><div class="inv-name">Michael Okafor</div></td>
+                <td><div class="inv-company">Okafor Investments</div></td>
+                <td style="color:var(--text3)">michael@okafor.com</td>
+                <td>Manchester</td>
+                <td class="score-num">7</td><td class="score-num">6</td><td class="score-num">9</td>
+                <td class="score-total">22</td>
+                <td class="score-num">50%</td>
+                <td><span class="badge green">Meets</span></td>
+                <td><span class="badge green">Ready for Review</span></td>
+                <td><button class="btn btn-ghost" style="padding:4px 10px;font-size:10px" onclick="showInvestorDetail('Michael Okafor','Okafor Investments','50%','22','Ready for Review')">View</button></td>
+              </tr>
+              <tr>
+                <td><div class="inv-name">Emma Richardson</div></td>
+                <td><div class="inv-company">Richardson Trust</div></td>
+                <td style="color:var(--text3)">emma@richardson.com</td>
+                <td>Liverpool</td>
+                <td class="score-num">6</td><td class="score-num">7</td><td class="score-num">6</td>
+                <td class="score-total">19</td>
+                <td class="score-num">50%</td>
+                <td><span class="badge amber">Below</span></td>
+                <td><span class="badge amber">Warm Pipeline</span></td>
+                <td><button class="btn btn-ghost" style="padding:4px 10px;font-size:10px" onclick="showInvestorDetail('Emma Richardson','Richardson Trust','50%','19','Warm Pipeline')">View</button></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ UPLOAD ══ -->
+    <div class="page" id="page-upload">
+      <div class="page-header">
+        <div class="breadcrumb">Platform › <span>Upload Deal Pack</span></div>
+        <div class="page-title">UPLOAD DEAL PACK</div>
+        <div class="page-sub">Upload a PDF or Excel deal pack to trigger the autonomous pipeline</div>
+      </div>
+      <div class="two-col">
+        <div>
+          <div class="section">
+            <div class="section-header"><div class="section-title">Deal Pack Upload</div></div>
+            <div class="section-body">
+              <div class="upload-zone" id="uploadZone" onclick="triggerUpload()" ondragover="event.preventDefault();this.classList.add('drag')" ondragleave="this.classList.remove('drag')" ondrop="handleDrop(event)">
+                <div class="upload-icon">↑</div>
+                <div class="upload-text">Drop deal pack here or click to browse</div>
+                <div class="upload-sub">PDF, Excel, Word — max 50MB</div>
+              </div>
+              <input type="file" id="fileInput" style="display:none" accept=".pdf,.xlsx,.xls,.docx" onchange="handleFile(this)"/>
+              <div id="uploadStatus" style="margin-top:16px;display:none">
+                <div class="terminal" style="margin-top:0">
+                  <div class="terminal-bar">
+                    <div class="term-dot r"></div><div class="term-dot y"></div><div class="term-dot g"></div>
+                    <span class="terminal-title">UPLOAD LOG</span>
+                  </div>
+                  <div class="terminal-body" id="uploadLog" style="min-height:80px"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="section">
+            <div class="section-header"><div class="section-title">Recent Packs</div></div>
+            <div class="section-body" style="padding:0">
+              <div class="quar-item">
+                <div class="quar-icon" style="background:var(--green-dim);color:var(--green)">📄</div>
+                <div class="quar-info">
+                  <div class="quar-title">london_resi_q1.pdf</div>
+                  <div class="quar-reason">Uploaded 09:30 · pack_001 · 4 investors scouted</div>
+                </div>
+                <span class="badge green">Completed</span>
+              </div>
+              <div class="quar-item">
+                <div class="quar-icon" style="background:var(--amber-dim);color:var(--amber)">📄</div>
+                <div class="quar-info">
+                  <div class="quar-title">manchester_dev.xlsx</div>
+                  <div class="quar-reason">Uploaded 08:15 · pack_002 · Processing...</div>
+                </div>
+                <span class="badge amber">Processing</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div>
+          <div class="section">
+            <div class="section-header"><div class="section-title">Pipeline Trigger</div></div>
+            <div class="section-body">
+              <p style="color:var(--text2);font-size:12px;line-height:1.8;margin-bottom:16px">
+                Uploading a deal pack triggers the full 8-step autonomous pipeline:
+              </p>
+              <div style="display:flex;flex-direction:column;gap:8px">
+                <div style="display:flex;align-items:center;gap:10px;font-size:11px">
+                  <span class="badge green" style="min-width:28px;justify-content:center">A1</span>
+                  <span style="color:var(--text2)">Deal parsed → investors scouted via LinkedIn SalesNav</span>
+                </div>
+                <div style="display:flex;align-items:center;gap:10px;font-size:11px">
+                  <span class="badge amber" style="min-width:28px;justify-content:center">RG1</span>
+                  <span style="color:var(--text2)">Data quality gate — missing fields quarantined</span>
+                </div>
+                <div style="display:flex;align-items:center;gap:10px;font-size:11px">
+                  <span class="badge green" style="min-width:28px;justify-content:center">A2</span>
+                  <span style="color:var(--text2)">Clay.com enrichment — confidence scored</span>
+                </div>
+                <div style="display:flex;align-items:center;gap:10px;font-size:11px">
+                  <span class="badge green" style="min-width:28px;justify-content:center">A3</span>
+                  <span style="color:var(--text2)">Fit + Capacity + Warmth scored (0–10 each)</span>
+                </div>
+                <div style="display:flex;align-items:center;gap:10px;font-size:11px">
+                  <span class="badge amber" style="min-width:28px;justify-content:center">RG2</span>
+                  <span style="color:var(--text2)">GDPR + FCA compliance gate</span>
+                </div>
+                <div style="display:flex;align-items:center;gap:10px;font-size:11px">
+                  <span class="badge green" style="min-width:28px;justify-content:center">A4</span>
+                  <span style="color:var(--text2)">Personalised outreach draft generated (GPT-4o)</span>
+                </div>
+                <div style="display:flex;align-items:center;gap:10px;font-size:11px">
+                  <span class="badge amber" style="min-width:28px;justify-content:center">RG3</span>
+                  <span style="color:var(--text2)">Tone authenticity + FCA phrase scan</span>
+                </div>
+                <div style="display:flex;align-items:center;gap:10px;font-size:11px">
+                  <span class="badge red" style="min-width:28px;justify-content:center">A5</span>
+                  <span style="color:var(--text2)">Human review queue — approve or reject</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ REVIEW QUEUE ══ -->
+    <div class="page" id="page-queue">
+      <div class="page-header">
+        <div class="breadcrumb">Review › <span>Outreach Review Queue</span></div>
+        <div class="page-title">REVIEW QUEUE</div>
+        <div class="page-sub">Human-in-the-loop approval before outreach is sent</div>
+      </div>
+      <div style="display:flex;gap:8px;margin-bottom:16px">
+        <span class="badge green">3 Messages Ready</span>
+        <span class="badge amber">2 Rewrite Required</span>
+        <span class="badge red">1 Locked</span>
+      </div>
+
+      <div class="queue-item">
+        <div class="queue-item-header" onclick="toggleQueue(this)">
+          <div>
+            <div class="draft-subject">Investment Opportunity: Sample Development Project in London</div>
+            <div class="draft-meta">Lead: James Whitfield · Whitfield Capital · Score: 24 · ROI: 50%</div>
+          </div>
+          <div style="display:flex;gap:8px;align-items:center">
+            <span class="badge green">Ready</span>
+            <span style="color:var(--text3)">▾</span>
+          </div>
+        </div>
+        <div class="queue-item-body">
+          <div class="draft-body">Subject: Investment Opportunity: Sample Development Project in London
+
+Dear James Whitfield,
+
+We have a development opportunity in London that matches your investment profile.
+
+Deal Summary:
+- Location:         London
+- Type:             Residential
+- Equity Required:  £5,000,000
+- Projected Profit: £2,500,000
+- Timeline:         24 months
+
+Would you be available for a 15-minute call next week to review the full deal pack?
+
+Best regards,
+DealSourcer Team
+
+---
+If you'd prefer not to receive further messages, reply 'unsubscribe'.</div>
+          <div style="display:flex;gap:12px;margin-bottom:12px;font-size:11px">
+            <div style="color:var(--text3)">Tone confidence: <span style="color:var(--green)">88%</span></div>
+            <div style="color:var(--text3)">Personalisation: <span style="color:var(--green)">72%</span></div>
+            <div style="color:var(--text3)">FCA phrases: <span style="color:var(--green)">CLEAR</span></div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Reviewer Notes</label>
+            <input class="form-input" placeholder="Optional notes..." id="notes1"/>
+          </div>
+          <div class="queue-actions">
+            <button class="btn btn-green" onclick="approveItem(this,'draft_001')">✓ Approve</button>
+            <button class="btn btn-red" onclick="rejectItem(this,'draft_001')">✗ Reject</button>
+            <button class="btn btn-ghost" onclick="showToast('Draft copied to clipboard')">⎘ Copy Draft</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="queue-item">
+        <div class="queue-item-header" onclick="toggleQueue(this)">
+          <div>
+            <div class="draft-subject">Investment Opportunity: Sample Development Project in London</div>
+            <div class="draft-meta">Lead: Sarah Chen · Chen Family Office · Score: 25 · ROI: 50%</div>
+          </div>
+          <div style="display:flex;gap:8px;align-items:center">
+            <span class="badge green">Ready</span>
+            <span style="color:var(--text3)">▾</span>
+          </div>
+        </div>
+        <div class="queue-item-body">
+          <div class="draft-body">Subject: Investment Opportunity: Sample Development Project in London
+
+Dear Sarah Chen,
+
+We have a development opportunity in London that matches your investment profile.
+
+Deal Summary:
+- Location:         London
+- Type:             Residential
+- Equity Required:  £5,000,000
+- Projected Profit: £2,500,000
+- Timeline:         24 months
+
+Would you be available for a 15-minute call next week to review the full deal pack?
+
+Best regards,
+DealSourcer Team
+
+---
+If you'd prefer not to receive further messages, reply 'unsubscribe'.</div>
+          <div class="queue-actions">
+            <button class="btn btn-green" onclick="approveItem(this,'draft_002')">✓ Approve</button>
+            <button class="btn btn-red" onclick="rejectItem(this,'draft_002')">✗ Reject</button>
+            <button class="btn btn-ghost">⎘ Copy Draft</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="queue-item">
+        <div class="queue-item-header" onclick="toggleQueue(this)">
+          <div>
+            <div class="draft-subject">Investment Opportunity: Sample Development Project in London</div>
+            <div class="draft-meta">Lead: Michael Okafor · Okafor Investments · Score: 22 · ROI: 50%</div>
+          </div>
+          <div style="display:flex;gap:8px;align-items:center">
+            <span class="badge amber">Rewrite Required</span>
+            <span style="color:var(--text3)">▾</span>
+          </div>
+        </div>
+        <div class="queue-item-body">
+          <div style="background:var(--red-dim);border:1px solid #5c1a1a;border-radius:3px;padding:10px 14px;margin-bottom:12px;font-size:11px;color:var(--red)">
+            ⚠ RG3 FAILED — Prohibited phrase detected: "guaranteed". Rewrite required before approval.
+          </div>
+          <div class="draft-body" style="border-color:#5c1a1a">Dear Michael Okafor,
+
+We have a development opportunity with guaranteed returns...</div>
+          <div class="queue-actions">
+            <button class="btn btn-ghost" onclick="showToast('Rewrite request sent to Writer agent')">↻ Request Rewrite</button>
+            <button class="btn btn-red" onclick="rejectItem(this,'draft_003')">✗ Reject</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ QUARANTINE ══ -->
+    <div class="page" id="page-quarantine">
+      <div class="page-header">
+        <div class="breadcrumb">Review › <span>Quarantine</span></div>
+        <div class="page-title">QUARANTINE</div>
+        <div class="page-sub">Items blocked by risk gates pending admin review</div>
+      </div>
+      <div class="section">
+        <div class="section-header">
+          <div class="section-title">Pending Review</div>
+          <span class="badge red">14 items</span>
+        </div>
+        <div id="quarantineList">
+          <div class="quar-item" id="q1">
+            <div class="quar-icon">⚠</div>
+            <div class="quar-info">
+              <div class="quar-title">lead_profile · lead_019</div>
+              <div class="quar-reason">RG1: Missing fields: [email, company]</div>
+            </div>
+            <span class="badge red">Data Quality</span>
+            <div class="quar-actions">
+              <button class="btn btn-green" style="padding:4px 10px;font-size:10px" onclick="resolveQuarantine('q1','approve')">Approve</button>
+              <button class="btn btn-red" style="padding:4px 10px;font-size:10px" onclick="resolveQuarantine('q1','delete')">Delete</button>
+            </div>
+          </div>
+          <div class="quar-item" id="q2">
+            <div class="quar-icon">⚠</div>
+            <div class="quar-info">
+              <div class="quar-title">lead_profile · lead_022</div>
+              <div class="quar-reason">RG1: Confidence score below threshold (0.71)</div>
+            </div>
+            <span class="badge amber">Low Confidence</span>
+            <div class="quar-actions">
+              <button class="btn btn-green" style="padding:4px 10px;font-size:10px" onclick="resolveQuarantine('q2','approve')">Approve</button>
+              <button class="btn btn-red" style="padding:4px 10px;font-size:10px" onclick="resolveQuarantine('q2','delete')">Delete</button>
+            </div>
+          </div>
+          <div class="quar-item" id="q3">
+            <div class="quar-icon">⚠</div>
+            <div class="quar-info">
+              <div class="quar-title">outreach_draft · draft_003</div>
+              <div class="quar-reason">RG3: Prohibited phrase: "guaranteed"</div>
+            </div>
+            <span class="badge red">FCA Breach</span>
+            <div class="quar-actions">
+              <button class="btn btn-green" style="padding:4px 10px;font-size:10px" onclick="resolveQuarantine('q3','approve')">Approve</button>
+              <button class="btn btn-red" style="padding:4px 10px;font-size:10px" onclick="resolveQuarantine('q3','delete')">Delete</button>
+            </div>
+          </div>
+          <div class="quar-item" id="q4">
+            <div class="quar-icon">⚠</div>
+            <div class="quar-info">
+              <div class="quar-title">lead_profile · lead_031</div>
+              <div class="quar-reason">RG2: Blocked domain — investor@competitor.com</div>
+            </div>
+            <span class="badge red">GDPR Block</span>
+            <div class="quar-actions">
+              <button class="btn btn-green" style="padding:4px 10px;font-size:10px" onclick="resolveQuarantine('q4','approve')">Approve</button>
+              <button class="btn btn-red" style="padding:4px 10px;font-size:10px" onclick="resolveQuarantine('q4','delete')">Delete</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ AUDIT ══ -->
+    <div class="page" id="page-audit">
+      <div class="page-header">
+        <div class="breadcrumb">System › <span>Audit Log</span></div>
+        <div class="page-title">AUDIT LOG</div>
+        <div class="page-sub">Immutable record of all system and user actions</div>
+      </div>
+      <div class="section">
+        <div class="section-header">
+          <div class="section-title">Recent Events</div>
+          <button class="btn btn-ghost" style="font-size:10px;padding:4px 12px" onclick="showToast('Audit log exported to CSV')">↓ Export CSV</button>
+        </div>
+        <div id="auditList">
+          <div class="audit-row"><div class="audit-time">09:42:11</div><div class="audit-actor">system</div><div class="audit-action">pack_completed</div><div class="audit-entity">deal_pack · pack_001 — status: completed</div></div>
+          <div class="audit-row"><div class="audit-time">09:41:58</div><div class="audit-actor">system</div><div class="audit-action">draft_queued</div><div class="audit-entity">outreach_draft · draft_007 — status: in_review</div></div>
+          <div class="audit-row"><div class="audit-time">09:41:44</div><div class="audit-actor">system</div><div class="audit-action">rg2_passed</div><div class="audit-entity">lead_profile · lead_023 — compliance: ok</div></div>
+          <div class="audit-row"><div class="audit-time">09:41:31</div><div class="audit-actor">admin</div><div class="audit-action">quarantine_resolved</div><div class="audit-entity">quarantine_item · item_006 — action: approved</div></div>
+          <div class="audit-row"><div class="audit-time">09:41:05</div><div class="audit-actor">system</div><div class="audit-action">rg1_failed</div><div class="audit-entity">lead_profile · lead_019 — missing: email, company</div></div>
+          <div class="audit-row"><div class="audit-time">09:40:52</div><div class="audit-actor">reviewer</div><div class="audit-action">draft_approved</div><div class="audit-entity">outreach_draft · draft_005 — approved by: reviewer_01</div></div>
+          <div class="audit-row"><div class="audit-time">09:40:33</div><div class="audit-actor">system</div><div class="audit-action">investor_enriched</div><div class="audit-entity">investor · inv_004 — confidence: 0.92</div></div>
+          <div class="audit-row"><div class="audit-time">09:40:11</div><div class="audit-actor">admin</div><div class="audit-action">pack_uploaded</div><div class="audit-entity">deal_pack · pack_001 — filename: london_resi_q1.pdf</div></div>
+          <div class="audit-row"><div class="audit-time">09:39:55</div><div class="audit-actor">admin</div><div class="audit-action">settings_updated</div><div class="audit-entity">settings · org_001 — return_target: 50%</div></div>
+          <div class="audit-row"><div class="audit-time">09:38:00</div><div class="audit-actor">admin</div><div class="audit-action">user_registered</div><div class="audit-entity">user · user_001 — role: admin</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ SETTINGS ══ -->
+    <div class="page" id="page-settings">
+      <div class="page-header">
+        <div class="breadcrumb">System › <span>Settings</span></div>
+        <div class="page-title">SETTINGS</div>
+        <div class="page-sub">Organisation configuration and risk gate parameters</div>
+      </div>
+      <div class="two-col">
+        <div>
+          <div class="section">
+            <div class="section-header"><div class="section-title">Risk Configuration</div></div>
+            <div class="section-body">
+              <div class="settings-row">
+                <div>
+                  <div class="settings-key">Return Target Default</div>
+                  <div class="settings-desc">Minimum ROI% for investor match qualification</div>
+                </div>
+                <input class="form-input" style="width:80px;text-align:right" value="50" id="returnTarget"/>
+              </div>
+              <div class="settings-row">
+                <div>
+                  <div class="settings-key">RG1 Confidence Threshold</div>
+                  <div class="settings-desc">Minimum enrichment confidence score (0–1)</div>
+                </div>
+                <input class="form-input" style="width:80px;text-align:right" value="0.75"/>
+              </div>
+              <div class="settings-row">
+                <div>
+                  <div class="settings-key">RG3 Tone Minimum</div>
+                  <div class="settings-desc">Minimum personalisation score before review</div>
+                </div>
+                <input class="form-input" style="width:80px;text-align:right" value="0.65"/>
+              </div>
+              <div class="settings-row">
+                <div>
+                  <div class="settings-key">Auto-Quarantine on RG Fail</div>
+                  <div class="settings-desc">Immediately quarantine failed leads</div>
+                </div>
+                <div class="toggle on" onclick="this.classList.toggle('on')"></div>
+              </div>
+              <div class="settings-row">
+                <div>
+                  <div class="settings-key">FCA Phrase Scanning</div>
+                  <div class="settings-desc">Scan all drafts for prohibited financial claims</div>
+                </div>
+                <div class="toggle on" onclick="this.classList.toggle('on')"></div>
+              </div>
+              <div style="margin-top:16px">
+                <button class="btn btn-green" onclick="showToast('Risk configuration saved')">Save Configuration</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div>
+          <div class="section">
+            <div class="section-header"><div class="section-title">Account</div></div>
+            <div class="section-body">
+              <div class="form-group">
+                <label class="form-label">Organisation ID</label>
+                <input class="form-input" value="org_7eulerian_001" readonly/>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Admin Email</label>
+                <input class="form-input" value="admin@7eulerianstrategies.com"/>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Role</label>
+                <input class="form-input" value="admin" readonly/>
+              </div>
+              <div class="settings-row" style="border-top:1px solid var(--border);padding-top:14px">
+                <div>
+                  <div class="settings-key">Email Notifications</div>
+                  <div class="settings-desc">Notify on quarantine events</div>
+                </div>
+                <div class="toggle on" onclick="this.classList.toggle('on')"></div>
+              </div>
+              <div class="settings-row">
+                <div>
+                  <div class="settings-key">Daily Digest</div>
+                  <div class="settings-desc">Daily pipeline summary email</div>
+                </div>
+                <div class="toggle" onclick="this.classList.toggle('on')"></div>
+              </div>
+              <div style="margin-top:16px">
+                <button class="btn btn-green" onclick="showToast('Account settings saved')">Save Settings</button>
+              </div>
+            </div>
+          </div>
+          <div class="section">
+            <div class="section-header"><div class="section-title">API Connection</div></div>
+            <div class="section-body">
+              <div class="form-group">
+                <label class="form-label">API Base URL</label>
+                <input class="form-input" id="apiBase" value="/api/v1"/>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Bearer Token</label>
+                <input class="form-input" type="password" placeholder="Paste token after login..." id="apiToken"/>
+              </div>
+              <button class="btn btn-ghost" onclick="testApi()">↗ Test Connection</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /main -->
+</div><!-- /layout -->
+
+<!-- ══ MODALS ══ -->
+<div class="modal-overlay" id="loginModal">
+  <div class="modal">
+    <div class="modal-title">ACCESS DEALSOURCER</div>
+    <div class="form-group">
+      <label class="form-label">Email</label>
+      <input class="form-input" type="email" placeholder="you@company.com" id="loginEmail"/>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Password</label>
+      <input class="form-input" type="password" placeholder="••••••••" id="loginPass"/>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Organisation ID</label>
+      <input class="form-input" placeholder="org_xxxx" id="loginOrg"/>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModal('loginModal')">Cancel</button>
+      <button class="btn btn-green" onclick="handleLogin()">→ Login</button>
+    </div>
+    <div style="margin-top:14px;text-align:center;color:var(--text3);font-size:10px">
+      Don't have access? <span style="color:var(--green);cursor:pointer" onclick="switchToRegister()">Register your organisation →</span>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="investorModal">
+  <div class="modal" style="width:520px">
+    <div class="modal-title" id="investorModalTitle">Investor Detail</div>
+    <div id="investorModalBody"></div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModal('investorModal')">Close</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ── CLOCK ──
+function updateClock() {
+  document.getElementById('liveClock').textContent = new Date().toLocaleTimeString('en-GB', {hour12:false}) + ' UTC';
+}
+updateClock(); setInterval(updateClock, 1000);
+
+// ── TERMINAL ANIMATION ──
+setTimeout(() => {
+  const el = document.getElementById('termAlert');
+  if(el) el.style.display = 'block';
+}, 3000);
+
+// ── NAVIGATION ──
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  const p = document.getElementById('page-' + id);
+  if(p) p.classList.add('active');
+}
+
+function navTo(el, id) {
+  document.querySelectorAll('.sidebar-item').forEach(i => i.classList.remove('active'));
+  if(el) el.classList.add('active');
+  showPage(id);
+}
+
+// ── TOGGLE QUEUE ITEM ──
+function toggleQueue(header) {
+  const body = header.nextElementSibling;
+  body.classList.toggle('open');
+}
+
+// ── APPROVE / REJECT ──
+function approveItem(btn, id) {
+  const item = btn.closest('.queue-item');
+  item.style.opacity = '0.5';
+  item.style.pointerEvents = 'none';
+  const badge = item.querySelector('.badge');
+  badge.className = 'badge green'; badge.textContent = 'Approved';
+  showToast('✓ Draft ' + id + ' approved — ready for manual send');
+  updateMetric('m-approved', 1);
+  updateMetric('m-review', -1);
+}
+
+function rejectItem(btn, id) {
+  const item = btn.closest('.queue-item');
+  item.style.opacity = '0.5';
+  item.style.pointerEvents = 'none';
+  const badge = item.querySelector('.badge');
+  badge.className = 'badge red'; badge.textContent = 'Rejected';
+  showToast('✗ Draft ' + id + ' rejected');
+}
+
+// ── QUARANTINE ──
+function resolveQuarantine(id, action) {
+  const el = document.getElementById(id);
+  el.style.opacity = '0.4';
+  el.style.pointerEvents = 'none';
+  showToast('Quarantine item ' + action + 'd');
+  updateMetric('m-quar', -1);
+  addAuditEntry('admin', 'quarantine_resolved', 'quarantine_item · ' + id + ' — action: ' + action);
+}
+
+// ── METRIC UPDATE ──
+function updateMetric(id, delta) {
+  const el = document.getElementById(id);
+  if(!el) return;
+  const v = parseInt(el.textContent) + delta;
+  el.textContent = Math.max(0, v);
+}
+
+// ── AUDIT ──
+function addAuditEntry(actor, action, entity) {
+  const list = document.getElementById('auditList');
+  if(!list) return;
+  const t = new Date().toLocaleTimeString('en-GB', {hour12:false});
+  const row = document.createElement('div');
+  row.className = 'audit-row';
+  row.innerHTML = `<div class="audit-time">${t}</div><div class="audit-actor">${actor}</div><div class="audit-action">${action}</div><div class="audit-entity">${entity}</div>`;
+  list.prepend(row);
+}
+
+// ── TOAST ──
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+// ── MODALS ──
+function showModal(id) {
+  document.getElementById(id).classList.add('open');
+}
+function closeModal(id) {
+  document.getElementById(id).classList.remove('open');
+}
+document.querySelectorAll('.modal-overlay').forEach(o => {
+  o.addEventListener('click', e => { if(e.target === o) o.classList.remove('open'); });
+});
+
+// ── LOGIN ──
+function handleLogin() {
+  const email = document.getElementById('loginEmail').value;
+  const pass  = document.getElementById('loginPass').value;
+  if(!email || !pass) { showToast('Please fill in all fields'); return; }
+  showToast('Authenticating...');
+  setTimeout(() => {
+    closeModal('loginModal');
+    showToast('✓ Logged in as ' + email);
+    document.querySelector('.nav-cta').textContent = '● ONLINE';
+    document.querySelector('.nav-cta').style.background = 'var(--green-dim)';
+    document.querySelector('.nav-cta').style.color = 'var(--green)';
+    document.querySelector('.nav-cta').style.border = '1px solid var(--green)';
+    addAuditEntry(email.split('@')[0], 'user_login', 'user · session started');
+  }, 800);
+}
+
+function switchToRegister() {
+  showToast('Registration via API: POST /api/v1/auth/register');
+}
+
+// ── INVESTOR DETAIL ──
+function showInvestorDetail(name, company, roi, total, status) {
+  document.getElementById('investorModalTitle').textContent = name;
+  document.getElementById('investorModalBody').innerHTML = `
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px">
+      <div><div class="metric-label">Company</div><div style="color:var(--white);font-size:13px">${company}</div></div>
+      <div><div class="metric-label">Total Score</div><div style="color:var(--green);font-size:22px;font-weight:700">${total}</div></div>
+      <div><div class="metric-label">Projected ROI</div><div style="color:var(--cyan);font-size:16px;font-weight:600">${roi}</div></div>
+      <div><div class="metric-label">Status</div><div class="badge ${status==='Ready for Review'?'green':'amber'}" style="margin-top:4px">${status}</div></div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Target Return Override (%)</label>
+      <input class="form-input" value="50" type="number"/>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Preferred Locations</label>
+      <input class="form-input" value="London, Birmingham"/>
+    </div>
+    <button class="btn btn-green" onclick="showToast('Investor preferences saved');closeModal('investorModal')">Save Preferences</button>
+  `;
+  showModal('investorModal');
+}
+
+// ── FILTER INVESTORS ──
+function filterInvestors(q) {
+  const rows = document.querySelectorAll('#mainInvRows tr');
+  rows.forEach(r => {
+    r.style.display = r.textContent.toLowerCase().includes(q.toLowerCase()) ? '' : 'none';
+  });
+}
+
+// ── UPLOAD ──
+function triggerUpload() { document.getElementById('fileInput').click(); }
+function handleDrop(e) {
+  e.preventDefault();
+  document.getElementById('uploadZone').classList.remove('drag');
+  const file = e.dataTransfer.files[0];
+  if(file) processUpload(file);
+}
+function handleFile(input) {
+  if(input.files[0]) processUpload(input.files[0]);
+}
+function processUpload(file) {
+  const status = document.getElementById('uploadStatus');
+  const log    = document.getElementById('uploadLog');
+  status.style.display = 'block';
+  log.innerHTML = '';
+  const lines = [
+    {t:0,   html: `<div><span class="t-prompt">$</span> <span class="t-cmd">dealsourcer upload "${file.name}"</span></div>`},
+    {t:300,  html: `<div class="t-dim">File received: ${file.name} (${(file.size/1024).toFixed(1)}KB)</div>`},
+    {t:700,  html: `<div><span class="t-ok">✓</span> Pack created — triggering pipeline...</div>`},
+    {t:1100, html: `<div><span class="t-ok">✓</span> A1 Scout: <span class="t-val">4 investors found</span></div>`},
+    {t:1500, html: `<div><span class="t-ok">✓</span> RG1: <span class="t-val">4/4 passed</span></div>`},
+    {t:1900, html: `<div><span class="t-ok">✓</span> A2 Profiler: <span class="t-val">Clay.com enriched</span></div>`},
+    {t:2300, html: `<div><span class="t-ok">✓</span> A3 Scorer: <span class="t-val">scores computed</span></div>`},
+    {t:2700, html: `<div><span class="t-ok">✓</span> RG2: <span class="t-val">GDPR/FCA clear</span></div>`},
+    {t:3100, html: `<div><span class="t-ok">✓</span> A4 Writer: <span class="t-val">4 drafts generated</span></div>`},
+    {t:3500, html: `<div><span class="t-ok">✓</span> RG3: <span class="t-val">tone checked</span></div>`},
+    {t:3900, html: `<div><span class="t-alert">→</span> <span class="t-val">3 drafts queued for human review</span></div>`},
+    {t:4200, html: `<div><span class="t-prompt">$</span> Pipeline complete in <span class="t-val">23s</span> <span class="t-cursor"></span></div>`},
+  ];
+  lines.forEach(l => setTimeout(() => { log.innerHTML += l.html; }, l.t));
+  setTimeout(() => {
+    showToast('✓ Pipeline complete — 3 drafts in review queue');
+    updateMetric('m-total', 4);
+    updateMetric('m-rg1', 4);
+    updateMetric('m-review', 3);
+    addAuditEntry('admin', 'pack_uploaded', 'deal_pack · new — filename: ' + file.name);
+  }, 4500);
+}
+
+// ── API TEST ──
+// Same-origin: works whether the page is served by the backend at
+// localhost:8000 or from a deployed host. Set #apiBase on load so the
+// displayed base reflects the current origin.
+(function initApiBase() {
+  const el = document.getElementById('apiBase');
+  if (el) el.value = window.location.origin + '/api/v1';
+})();
+
+function testApi() {
+  showToast('Testing API connection...');
+  setTimeout(() => {
+    fetch('/health')
+      .then(r => r.json())
+      .then(d => showToast('✓ API online — ' + JSON.stringify(d)))
+      .catch(() => showToast('⚠ API not reachable — start the backend first'));
+  }, 200);
+}
+</script>
+</body>
+</html>

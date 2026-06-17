@@ -1,11 +1,18 @@
+import os
 from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
 from app.api.v1 import auth, deals, investors, scoring, risk, outreach, quarantine, dashboard, settings, audit
 from app.core.logging import setup_logging
 from app.db.session import init_db, close_db
 
 setup_logging()
+
+# Bundled single-page frontend (served from the same origin as the API)
+FRONTEND_DIR = os.path.join(os.path.dirname(os.path.dirname(__file__)), "frontend")
+INDEX_FILE = os.path.join(FRONTEND_DIR, "index.html")
 
 
 @asynccontextmanager
@@ -50,8 +57,26 @@ async def health():
     return {"status": "ok"}
 
 
-@app.get("/")
-async def root():
+@app.get("/api")
+async def api_info():
+    return {
+        "name": "DealSourcer API",
+        "version": "1.0.0",
+        "docs": "/docs",
+        "redoc": "/redoc"
+    }
+
+
+# Serve the frontend last so it doesn't shadow the API routes above.
+if os.path.isdir(FRONTEND_DIR):
+    app.mount("/static", StaticFiles(directory=FRONTEND_DIR), name="static")
+
+
+@app.get("/", include_in_schema=False)
+async def serve_frontend():
+    """Serve the bundled single-page app; fall back to API info if it's absent."""
+    if os.path.exists(INDEX_FILE):
+        return FileResponse(INDEX_FILE, media_type="text/html")
     return {
         "name": "DealSourcer API",
         "version": "1.0.0",

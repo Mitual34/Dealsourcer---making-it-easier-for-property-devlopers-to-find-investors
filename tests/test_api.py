@@ -11,10 +11,17 @@ def test_health():
     assert response.json() == {"status": "ok"}
 
 
-def test_root():
-    response = client.get("/")
+def test_api_info():
+    response = client.get("/api")
     assert response.status_code == 200
     assert "DealSourcer API" in response.json()["name"]
+
+
+def test_frontend_served():
+    response = client.get("/")
+    assert response.status_code == 200
+    assert "text/html" in response.headers["content-type"]
+    assert "DEALSOURCER" in response.text.upper()
 
 
 def test_unauthorized_access():
